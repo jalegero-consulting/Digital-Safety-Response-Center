@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Defense Simulator</title>
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --panel-color: #161b22;
+            --accent-color: #58a6ff;
+            --danger-color: #da3633;
+            --success-color: #238636;
+            --text-color: #c9d1d9;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 750px;
+            background-color: var(--panel-color);
+            border: 2px solid #30363d;
+            border-radius: 12px;
+            padding: 30px 30px 50px 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        .logo-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .logo-container img {
+            max-width: 240px;
+            max-height: 70px;
+            object-fit: contain;
+        }
+
+        h1 {
+            color: var(--accent-color);
+            text-align: center;
+            margin-top: 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 24px;
+            border-bottom: 2px solid #30363d;
+            padding-bottom: 15px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .stat-box {
+            background-color: #21262d;
+            border: 1px solid #30363d;
+            padding: 12px;
+            border-radius: 6px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #8b949e;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .health-bar-container {
+            background-color: #30363d;
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .health-bar {
+            background-color: var(--success-color);
+            height: 100%;
+            width: 100%;
+            transition: width 0.4s ease, background-color 0.4s ease;
+        }
+
+        .game-panel {
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .scenario-text {
+            font-size: 17px;
+            line-height: 1.5;
+            margin-bottom: 25px;
+            background-color: #0d1117;
+            padding: 15px;
+            border-left: 4px solid var(--accent-color);
+            border-radius: 4px;
+        }
+
+        .choices-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .choice-btn {
+            background-color: #21262d;
+            color: var(--text-color);
+            border: 1px solid #30363d;
+            padding: 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 15px;
+            transition: all 0.2s ease;
+        }
+
+        .choice-btn:hover {
+            background-color: #30363d;
+            border-color: var(--accent-color);
+            transform: translateX(5px);
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .center-content {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .instructions-box {
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: left;
+            margin: 20px 0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .instructions-box ul {
+            margin: 10px 0 0 0;
+            padding-left: 20px;
+        }
+
+        .btn-primary {
+            background-color: var(--success-color);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: opacity 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        .msssp-pitch {
+            background-color: #1f1a12;
+            border: 1px solid #d4a373;
+            color: #e9c46a;
+            padding: 20px;
+            border-radius: 6px;
+            margin: 20px 0;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .footer-label {
+            position: absolute;
+            bottom: 12px;
+            right: 20px;
+            font-size: 12px;
+            color: #8b949e;
+            opacity: 0.7;
+            font-style: italic;
+            pointer-events: none;
+        }
+
+        .btn-restart-footer {
+            position: absolute;
+            bottom: 12px;
+            left: 20px;
+            background: none;
+            border: none;
+            color: #8b949e;
+            font-size: 12px;
+            cursor: pointer;
+            text-decoration: underline;
+            opacity: 0.7;
+            padding: 0;
+            transition: color 0.2s, opacity 0.2s;
+        }
+
+        .btn-restart-footer:hover {
+            color: var(--danger-color);
+            opacity: 1;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.75);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: var(--panel-color);
+            border: 2px solid var(--accent-color);
+            border-radius: 10px;
+            max-width: 500px;
+            width: 100%;
+            padding: 25px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.6);
+            text-align: center;
+            animation: modalSlide 0.3s ease;
+        }
+
+        @keyframes modalSlide {
+            from { transform: translateY(-30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--accent-color);
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .modal-text {
+            font-size: 16px;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            color: var(--text-color);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="logo-container">
+        <img src="https://precision-cyber.com/wp-content/uploads/2022/09/Precision-Logo-Final-white.png" alt="Precision Cyber Logo">
+    </div>
+
+    <h1>Digital Safety Response Center</h1>
+
+    <!-- START SCREEN -->
+    <div id="start-screen" class="screen active center-content">
+        <p style="font-size: 18px; margin-bottom: 10px; font-weight: bold; color: var(--accent-color);">Everyday Cybersecurity Awareness Challenge</p>
+        
+        <div class="instructions-box">
+            <strong>Your Objective:</strong>
+            <p style="margin: 5px 0 10px 0;">Test your digital survival instincts. You will navigate 5 random situations involving everyday digital hazards, office safety scenarios, and common online scams. Manage your safety score and balance your budget safely!</p>
+            <ul>
+                <li><strong>Security Health:</strong> If this drops to 0%, your identity or company files are completely compromised.</li>
+                <li><strong>Emergency Budget:</strong> Fixing security slip-ups or implementing better tools costs money. Dropping to $0 causes operational failure.</li>
+                <li><strong>Time Horizon:</strong> You have exactly 60 seconds to finish all 5 situations safely before the clock runs out.</li>
+            </ul>
+        </div>
+        
+        <button class="btn-primary" onclick="startGame()">Start Challenge</button>
+    </div>
+
+    <!-- GAMEPLAY SCREEN -->
+    <div id="game-screen" class="screen">
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-label">Security Health</div>
+                <div id="health-text" class="stat-value">100%</div>
+                <div class="health-bar-container">
+                    <div id="health-bar" class="health-bar"></div>
+                </div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Budget</div>
+                <div id="budget-text" class="stat-value">$100,000</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Time Left</div>
+                <div id="timer-text" class="stat-value" style="color: #e67e22;">60s</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Scenarios Left</div>
+                <div id="count-text" class="stat-value">5 / 5</div>
+            </div>
+        </div>
+
+        <div class="game-panel">
+            <div id="scenario-box" class="scenario-text">Loading safety checklist...</div>
+            <div id="choices-box" class="choices-list"></div>
+        </div>
+    </div>
+
+    <!-- END SCREEN -->
+    <div id="end-screen" class="screen center-content">
+        <h2 id="end-title" style="font-size: 28px; margin: 0 0 10px 0;"></h2>
+        <p id="end-reason" style="font-size: 16px; color: #8b949e;"></p>
+        
+        <div id="pitch-box" class="msssp-pitch"></div>
+
+        <div class="stats-grid" style="margin-top: 20px; grid-template-columns: repeat(3, 1fr);">
+            <div class="stat-box">
+                <div class="stat-label">Final Health</div>
+                <div id="final-health" class="stat-value">-</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Funds Preserved</div>
+                <div id="final-budget" class="stat-value">-</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Safety Rating</div>
+                <div id="final-rank" class="stat-value" style="color: var(--accent-color); font-size:15px;">-</div>
+            </div>
+        </div>
+
+        <button class="btn-primary" onclick="startGame()">Simulate Next Wave</button>
+    </div>
+
+    <button id="restart-btn" class="btn-restart-footer" onclick="resetToInstructions()" style="display: none;">Restart Simulator</button>
+    <div class="footer-label">Built by Jalegero Consulting</div>
+</div>
+
+<!-- POPUP MODAL CONTAINER -->
+<div id="msg-modal" class="modal-overlay">
+    <div class="modal-content">
+        <div class="modal-title">Safety Review Report</div>
+        <div id="modal-text-content" class="modal-text"></div>
+        <button class="btn-primary" style="margin-top:0; padding: 10px 30px; font-size:15px;" onclick="closeModal()">Acknowledge</button>
+    </div>
+</div>
+
+<script>
+    let health = 100;
+    let budget = 100000;
+    let timeLeft = 60;
+    let gameInterval;
+    let currentScenarioIndex = 0;
+    let activeScenarios = [];
+    const MAX_QUESTIONS_PER_RUN = 5;
+
+    const masterScenarios = [
+        { text: "You receive an urgent email from your bank claiming your account is locked. It asks you to click a link to verify your identity.", choices: [
+            { text: "Click the link and log in to fix it immediately.", cost: 0, healthDamage: 40, msg: "Disaster! It was a phishing site. Attackers just stole your login details." },
+            { text: "Ignore the email and check your account status using your official smartphone app instead.", cost: 0, healthDamage: 0, msg: "Perfect! You bypassed the phishing trap and kept your login safe." },
+            { text: "Reply to the email asking if it's actually real.", cost: 0, healthDamage: 15, msg: "Risky. You've confirmed to spammers that your email inbox is active and actively monitored." }
+        ]},
+        { text: "You need to log into a work profile from a crowded coffee shop. The only internet connection available is a free, unencrypted public Wi-Fi network.", choices: [
+            { text: "Connect straight to the free Wi-Fi and start logging into your accounts.", cost: 0, healthDamage: 30, msg: "Ouch. A nearby hacker intercepted your web traffic using a simple network snooping setup." },
+            { text: "Connect to the public Wi-Fi but turn on your secure company VPN first.", cost: 2000, healthDamage: 0, msg: "Excellent! The VPN safely encrypted all data flowing out of your laptop." },
+            { text: "Ignore the public Wi-Fi and use your phone's encrypted cellular data hotspot instead.", cost: 1000, healthDamage: 0, msg: "Smart move! Cellular data hotspots are significantly more secure than public Wi-Fi." }
+        ]},
+        { text: "Your laptop shows a popup notification saying a critical operating system security update is ready. You are in the middle of a busy workday.", choices: [
+            { text: "Click 'Remind me next week' to stay focused on your current tasks.", cost: 0, healthDamage: 25, msg: "Dangerous. Delaying updates leaves your computer vulnerable to newly discovered security bugs." },
+            { text: "Save your current work, run the update right now, and take a quick break.", cost: 1000, healthDamage: 0, msg: "Great choice! Keeping software updated is one of the easiest ways to block modern malware." },
+            { text: "Turn off system update reminders entirely in settings so they stop bothering you.", cost: 0, healthDamage: 45, msg: "Critical failure. Your system is now indefinitely vulnerable to unpatched digital threats." }
+        ]},
+        { text: "You find a sleek, unlabelled USB flash drive lying on the ground right next to the office elevator doors.", choices: [
+            { text: "Plug it into your office computer to see who owns it so you can return it.", cost: 0, healthDamage: 50, msg: "Catastrophe! The drive executed a malicious script that infected your entire company network." },
+            { text: "Hand it over to your internal office security or IT helpdesk immediately.", cost: 500, healthDamage: 0, msg: "Brilliant. IT can safely inspect the flash drive in an isolated computer environment." },
+            { text: "Throw it straight into the garbage can.", cost: 0, healthDamage: 5, msg: "Safe enough, though alerting IT would help them look out for a targeted physical attack drop." }
+        ]},
+        { text: "A phone caller claiming to be from corporate IT says they notice a virus on your system. They ask you to read out your password to verify who you are.", choices: [
+            { text: "Give them your current password so they can clear out the virus quickly.", cost: 0, healthDamage: 45, msg: "Huge breach! Legitimate IT groups will never ask for your password. You've been conned by a phone scammer." },
+            { text: "Refuse, hang up the phone, and call the official IT desk number listed on your intranet portal.", cost: 500, healthDamage: 0, msg: "Spot on! Verifying through official channels completely stopped the phone scam." },
+            { text: "Argue with the caller and refuse to give up any information, then go back to work.", cost: 0, healthDamage: 20, msg: "Wasted time. While safe, failing to report the call leaves coworkers vulnerable to the same scammer." }
+        ]},
+        { text: "You realize you use the exact same password for your corporate network access, your personal bank, and your streaming accounts.", choices: [
+            { text: "Leave it alone—it's too hard to remember dozens of different passwords anyway.", cost: 0, healthDamage: 40, msg: "Breached! If a streaming app gets hacked, bad actors will try that same password on your bank." },
+            { text: "Set up a reputable digital Password Manager to generate and save unique, strong keys for every site.", cost: 3000, healthDamage: 0, msg: "Superb password hygiene! Now you only have to remember one strong master phrase." },
+            { text: "Write your passwords down on a notepad and slip it safely under your desk keyboard.", cost: 200, healthDamage: 20, msg: "Poor physical security. Anyone walking past your empty desk can lift the keyboard and read them." }
+        ]},
+        { text: "You receive a text message from an unknown number claiming a package delivery is stuck at a warehouse, providing a link to update your home address.", choices: [
+            { text: "Click the text link to see which of your ordered packages it is.", cost: 0, healthDamage: 35, msg: "Smishing scam! The malicious link tried to harvest your home address and credit card details." },
+            { text: "Delete the text message immediately and block the sender's phone number.", cost: 0, healthDamage: 0, msg: "Clean and safe. You successfully avoided an incredibly common delivery scam." }
+        ]},
+        { text: "A coworker asks to borrow your logged-in corporate laptop for 'just five minutes' because their own machine died right before a presentation.", choices: [
+            { text: "Hand it over unlocked to be a helpful teammate.", cost: 0, healthDamage: 25, msg: "Risky. Even if they mean well, any file changes or emails sent will be legally tied to your profile." },
+            { text: "Lock your laptop screen first, then log in using a generic 'Guest' account or help them find a charger.", cost: 0, healthDamage: 0, msg: "Perfect boundaries. You preserved accountability and protected your account credentials." },
+            { text: "Refuse outright and tell them company policy prevents sharing any equipment under any circumstances.", cost: 500, healthDamage: 0, msg: "Safe, but caused unnecessary office friction. Helping them find a charger or loaner is usually better." }
+        ]},
+        { text: "You get a flashing pop-up warning on a recipe website saying: 'Your computer is infected with malware! Click here to scan now.'", choices: [
+            { text: "Click the alert button to scan and clean your web browser.", cost: 0, healthDamage: 40, msg: "Scam! The 'antivirus program' you downloaded was actually the real piece of malware." },
+            { text: "Close the browser tab or window immediately without clicking anywhere inside the alert page.", cost: 0, healthDamage: 0, msg: "Smart. You recognized a classic 'scareware' trick designed to weaponize panic." }
+        ]},
+        { text: "You walk up to your building's badge-locked security door and a stranger holding a box of donuts follows you closely, asking you to hold the door.", choices: [
+            { text: "Hold the door open politely and let them inside the office.", cost: 0, healthDamage: 30, msg: "Tailgating breach! The stranger was an unauthorized person who just bypassed building security rules." },
+            { text: "Ask them politely to tap their own key badge first, or guide them to the front reception desk.", cost: 1000, healthDamage: 0, msg: "Outstanding physical defense! You stopped unauthorized entry cold." },
+            { text: "Slip inside quickly and let the heavy door click shut behind you without making eye contact.", cost: 0, healthDamage: 15, msg: "Passive. While you didn't help them, they might still catch the door before it fully locks." }
+        ]},
+        { text: "You are cleaning out old filing cabinets and need to dispose of printed sheets containing customer names, physical addresses, and banking numbers.", choices: [
+            { text: "Toss them directly into the blue office recycling bins.", cost: 0, healthDamage: 35, msg: "Data leak! Facility cleaning staff, visitors, or trash collectors can easily read sensitive client records." },
+            { text: "Drop them into the locked corporate document shredding bins.", cost: 1000, healthDamage: 0, msg: "Excellent data protection. The sheets are cross-cut shredded securely." }
+        ]},
+        { text: "You want to install a free tool on your company smartphone that edits PDF files, but the app is not available on the official Google Play or Apple App Store.", choices: [
+            { text: "Download and install it from an online link you found on a tech forum.", cost: 0, healthDamage: 45, msg: "Sideloading failure. The custom app came bundled with spyware that secretly records phone data." },
+            { text: "Stick to approved utilities inside the official app marketplace or request it from IT.", cost: 1500, healthDamage: 0, msg: "Wise choice. Curated marketplaces scan for threats before allowing apps to go public." }
+        ]},
+        { text: "A website you use frequently displays a prompt stating: 'Protect your account by turning on Multi-Factor Authentication (MFA/2FA)'.", choices: [
+            { text: "Skip the setup because typing in an extra 6-digit phone code every time is annoying.", cost: 0, healthDamage: 35, msg: "Vulnerable! If an attacker guesses or leaks your password, they can log straight into your account." },
+            { text: "Enable it immediately using an authenticator app on your smartphone.", cost: 2000, healthDamage: 0, msg: "Fantastic defense! MFA blocks over 99% of automated account takeover attempts." }
+        ]},
+        { text: "You want to post a photo on LinkedIn showing off your clean new office desk setup, which includes your active computer monitor and security badge.", choices: [
+            { text: "Upload the high-resolution picture immediately—it looks fantastic!", cost: 0, healthDamage: 25, msg: "Oops! Zooming into the photo reveals a password note on your screen and your security badge barcode." },
+            { text: "Inspect the photo carefully to blur out text, screens, notes, and ID badges before publishing.", cost: 0, healthDamage: 0, msg: "Great digital privacy. You kept your corporate office spaces out of public view." }
+        ]},
+        { text: "You receive an urgent email from your company 'CEO' asking you to quietly buy $500 in electronic gift cards for a critical client meeting.", choices: [
+            { text: "Hurry out to purchase them immediately to show you are highly efficient.", cost: 45000, healthDamage: 15, msg: "Ouch! Classic executive impersonation scam. The sender's email address was subtly forged." },
+            { text: "Message or call the CEO using your internal official office chat tool to verify the request.", cost: 500, healthDamage: 0, msg: "Perfect catch! You verified via a trusted channel and stopped the scammer." }
+        ]},
+        { text: "You get an invitation to join a free webinar about a topic you love, but the registration page asks for your work password 'to create your account'.", choices: [
+            { text: "Type in your current work password so it's easy to remember.", cost: 0, healthDamage: 40, msg: "Breached! You should never reuse your primary login password on external platforms." },
+            { text: "Create a brand-new, completely unique password specifically for this webinar site.", cost: 0, healthDamage: 0, msg: "Excellent isolation. If the webinar database gets hacked, your main company account stays safe." }
+        ]},
+        { text: "You are setting up a home Wi-Fi router. The setup wizard asks if you want to change the default factory administrator password (like 'admin' or 'password').", choices: [
+            { text: "Keep the factory default so you never lose access if you forget it.", cost: 0, healthDamage: 35, msg: "Vulnerable. Scammers use automated scripts to find home networks using default manufacturer credentials." },
+            { text: "Change it to a long, complex custom passphrase immediately.", cost: 1000, healthDamage: 0, msg: "Great setup. Your home network perimeter is significantly more secure against drive-by snoopers." }
+        ]},
+        { text: "You are selling an old personal laptop online. A buyer offers to purchase it right now for your full asking price.", choices: [
+            { text: "Pack it up and ship it immediately while leaving your old user profile intact.", cost: 0, healthDamage: 30, msg: "Data leak. The buyer can recover your cached browser passwords, personal photos, and documents." },
+            { text: "Perform a full factory reset and securely wipe the hard drive before handing it over.", cost: 500, healthDamage: 0, msg: "Perfect. Wiping data ensures none of your digital history leaves the house." }
+        ]},
+        { text: "An unknown LinkedIn profile adds you and offers a high-paying, flexible job opportunity, sending a PDF 'job description' link to download.", choices: [
+            { text: "Click the link immediately to see the job requirements and salary details.", cost: 0, healthDamage: 35, msg: "Infected! The fake profile was a spear-phishing account that dropped a backdoor onto your laptop." },
+            { text: "Decline the request or report the account if it has no mutual connections or real work history.", cost: 0, healthDamage: 0, msg: "Smart intuition. Fake recruiters are frequently used to slide malware into corporate systems." }
+        ]},
+        { text: "You receive an email from a major cloud software tool stating your subscription payment failed, offering a link to 're-enter your credit card'.", choices: [
+            { text: "Click the link and fill out your credit card form to keep your software working.", cost: 0, healthDamage: 40, msg: "Stolen! The link led to a replica payment page controlled by an international identity theft ring." },
+            { text: "Open your web browser, type the vendor's main address manually, and view your billing dashboard.", cost: 0, healthDamage: 0, msg: "Flawless check. Navigating directly protected your financial details from a clever trap." }
+        ]},
+        { text: "You are downloading a popular open-source video editor. A search engine displays a sponsored ad link at the very top of the page.", choices: [
+            { text: "Click the top sponsored ad link and download the installation file.", cost: 0, healthDamage: 35, msg: "Malvertising! Scammers bought that ad slot to push a modified version of the app loaded with viruses." },
+            { text: "Skip the ads and click on the verified, official domain link further down the page.", cost: 0, healthDamage: 0, msg: "Excellent radar. Looking past search engine ads protects you from fake software downloads." }
+        ]},
+        { text: "You step away from your cubicle desk to grab a cup of coffee from the office breakroom down the hall.", choices: [
+            { text: "Leave your computer screen active since you'll be back in under two minutes.", cost: 0, healthDamage: 20, msg: "Unsafe. Anyone walking by can view sensitive emails or download data while you're away." },
+            { text: "Press Windows key + L (or lock command) to lock your computer screen instantly before standing up.", cost: 0, healthDamage: 0, msg: "Excellent habit. Locking your screen protects your files even for quick trips." }
+        ]},
+        { text: "A phone app you just installed to track your daily steps requests full permission to view your contacts, microphone, and photo gallery.", choices: [
+            { text: "Allow all permissions so the application runs smoothly without any errors.", cost: 0, healthDamage: 25, msg: "Privacy leak. A simple step-tracker has no legitimate reason to access your personal phone contacts." },
+            { text: "Deny unnecessary tracking access, or uninstall the app if it blocks you from using it.", cost: 0, healthDamage: 0, msg: "Strong data defense. Restricting app permissions stops telemetry and excessive data harvesting." }
+        ]},
+        { text: "A close friend sends you a Facebook message out of nowhere containing an odd link that says: 'Look who died in this accident, I think you know them...'", choices: [
+            { text: "Click it in shock to see who passed away.", cost: 0, healthDamage: 40, msg: "Account hijacked! Your friend's account was compromised, and the link stole your login token." },
+            { text: "Close the message and call or text your friend outside of Facebook to ask if they sent it.", cost: 0, healthDamage: 0, msg: "Excellent. Out-of-band communication quickly confirms that their account was hijacked." }
+        ]},
+        { text: "You log out of your work email on a shared public terminal at a library or hotel business center.", choices: [
+            { text: "Close the browser window tab and walk away.", cost: 0, healthDamage: 30, msg: "Vulnerable. The browser session remained cached, allowing the next user to access your account." },
+            { text: "Click 'Log Out', clear the browser's cookies/history, and close the app completely.", cost: 0, healthDamage: 0, msg: "Solid terminal cleanup. Properly logging out closes active session authentication windows." }
+        ]},
+        { text: "You receive a call from a delivery driver saying they can't find your house and need you to read back a 6-digit SMS code to confirm your drop-off.", choices: [
+            { text: "Read the SMS code out loud to help them locate your home.", cost: 0, healthDamage: 45, msg: "Account compromised! The code was an MFA recovery token the scammer generated to break into your email." },
+            { text: "Refuse to give the code and check your package app directly. Real drivers do not need MFA codes.", cost: 0, healthDamage: 0, msg: "Perfect save. Recognizing an MFA verification hijack attempt protects your digital identity." }
+        ]},
+        { text: "You find out that a popular online retail store where you shop has suffered a massive password database breach.", choices: [
+            { text: "Do nothing since your credit card isn't actively saved on the platform.", cost: 0, healthDamage: 25, msg: "Risky. Hackers use leaked passwords to try breaking into thousands of other websites automatically." },
+            { text: "Change your password on that store immediately, along with any other accounts using a similar phrase.", cost: 1000, healthDamage: 0, msg: "Great damage control. Prompt updates prevent credential recycling attacks." }
+        ]},
+        { text: "You notice your smartphone's battery is dying rapidly and see an unlabelled phone charger plugged into an airport charging station.", choices: [
+            { text: "Plug your phone directly into the cord to get a quick power boost.", cost: 0, healthDamage: 35, msg: "'Juice Jacking'! Modified public cables can inject malicious payloads via your phone's data lines." },
+            { text: "Use your own power brick plugged into a wall outlet, or carry a portable power bank instead.", cost: 1000, healthDamage: 0, msg: "Safe charging. Power-only outlets and battery packs prevent malicious hardware connectivity." }
+        ]},
+        { text: "Your browser alerts you that a website's security certificate is invalid or has expired, warning you not to proceed.", choices: [
+            { text: "Click 'Advanced' and then 'Proceed anyway' because you trust the brand name.", cost: 0, healthDamage: 30, msg: "Intercepted. The broken certificate suggests your traffic might be redirected to a copycat site." },
+            { text: "Leave the page immediately and look for a secure alternative site.", cost: 0, healthDamage: 0, msg: "Wise choice. Listening to browser cryptographic warnings protects you from active internet spoofs." }
+        ]},
+        { text: "You receive an automated revocation notification stating that your Google account was successfully logged into from a new device in Moscow, Russia.", choices: [
+            { text: "Assume it's a minor software bug or a delay from your own home VPN connection.", cost: 0, healthDamage: 45, msg: "Complete takeover. A bad actor broke in and changed your recovery options completely." },
+            { text: "Click 'No, it wasn't me' immediately, terminate all active login sessions, and change your password.", cost: 2000, healthDamage: 0, msg: "Incredible speed. Active session termination ejected the intruder before they could lock you out." }
+        ]},
+        { text: "You are looking for a key crack or free serial code to activate an expensive graphic design app.", choices: [
+            { text: "Download a 'keygen.exe' file from a software sharing forum.", cost: 0, healthDamage: 50, msg: "Severe infection. Pirated software cracks almost universally contain deep-level systemic malware." },
+            { text: "Opt for a free open-source alternative tool or purchase a legitimate subscription key.", cost: 5000, healthDamage: 0, msg: "Smart and safe. Avoiding shady downloads keeps your system free of ransomware." }
+        ]},
+        { text: "A service utility worker knocks on your home office door, claiming they need to inspect 'the main internet lines' inside your house without a scheduled appointment.", choices: [
+            { text: "Let them inside and show them where your home computer router is setup.", cost: 0, healthDamage: 35, msg: "Physical breach. The fake technician planted a network sniffer tool right into your home router ports." },
+            { text: "Keep the door locked, ask for company ID, and call their utility provider to verify the dispatch.", cost: 500, healthDamage: 0, msg: "Excellent physical safety. Verifying physical credentials stops social engineers cold." }
+        ]},
+        { text: "You want to dispose of an old smartphone that you no longer use, but it still boots up fine.", choices: [
+            { text: "Throw it into an electronics recycling bin as it is.", cost: 0, healthDamage: 30, msg: "Data vulnerability. Anyone pulling the phone out can extract text logs, emails, and account cookies." },
+            { text: "Log out of your accounts, execute a factory data wipe, and encrypt the storage drive first.", cost: 500, healthDamage: 0, msg: "Safe disposal. Wiping prevents device data extraction down the stream." }
+        ]},
+        { text: "Your company needs to send an excel sheet containing hundreds of employee payroll documents to an outside accounting consultant.", choices: [
+            { text: "Attach the raw document straight to a standard office email and click send.", cost: 0, healthDamage: 30, msg: "Data leak risk. Standard emails travel unencrypted and can be archived along the routing path." },
+            { text: "Password-encrypt the file securely and share the password through a separate communication channel.", cost: 1500, healthDamage: 0, msg: "Proper protection. Out-of-band password sharing ensures only the intended reader can open it." }
+        ]},
+        { text: "You receive an email from your HR department asking you to click a link to read an updated 'Holiday Remote Work Policy'. The sender email looks slightly off.", choices: [
+            { text: "Click the link and log into the portal to review the policy.", cost: 0, healthDamage: 40, msg: "Phished! It was a simulated attack or a real hacker trying to harvest employee domain passwords." },
+            { text: "Forward the email to your internal security team or report it via your office phishing alert button.", cost: 500, healthDamage: 0, msg: "Outstanding. Reporting corporate phishing protects the entire workforce from broad waves." }
+        ]},
+        { text: "You decide to back up your personal computer data to ensure you don't lose files if your computer breaks down.", choices: [
+            { text: "Save everything to an external hard drive that stays permanently plugged into your desktop.", cost: 0, healthDamage: 25, msg: "Partial save. If ransomware infects your computer, it will encrypt the plugged-in backup drive too." },
+            { text: "Use an automatic cloud backup provider or unplug your external backup drive when not in use.", cost: 2500, healthDamage: 0, msg: "Perfect isolation. Keeping backups offline protects them from live virus outbreaks." }
+        ]},
+        { text: "You receive an email notification saying you won an unrequested $1,000 Amazon gift card from an online sweepstakes company.", choices: [
+            { text: "Click the button to claim your funds and link your retail profile.", cost: 0, healthDamage: 35, msg: "Scam! The link collected your account billing details and drained your linked rewards card." },
+            { text: "Mark the message as spam and delete it from your inbox.", cost: 0, healthDamage: 0, msg: "Clean and safe. You successfully avoided an obvious lottery scam." }
+        ]},
+        { text: "You are setting up a security question for a recovery portal (e.g., 'What was the name of your first pet?'). This info is easily found on your public social media.", choices: [
+            { text: "Type the real name of your first pet so you don't forget it.", cost: 0, healthDamage: 25, msg: "Vulnerable. Social engineers look up your childhood pet or high school details to pass account forms." },
+            { text: "Use a long, unique passphrase or a random answer that only you would know (and save it in a password manager).", cost: 500, healthDamage: 0, msg: "Fantastic. Treating security questions like secondary passwords prevents easy profiling resets." }
+        ]},
+        { text: "You notice your office computer is running incredibly slow, loud, and weird command terminal boxes keep flashing on screen randomly.", choices: [
+            { text: "Ignore it and keep working so you don't slow down your daily production numbers.", cost: 0, healthDamage: 35, msg: "Escalated infection. Malware is actively scanning your local servers while you work." },
+            { text: "Disconnect the network cable or turn off Wi-Fi immediately, then alert your IT security group.", cost: 1000, healthDamage: 0, msg: "Excellent reflex! Local network isolation stops the threat from spreading to other offices." }
+        ]},
+        { text: "You want to clear out your home office clutter and find a pile of old CDs and DVDs containing personal tax return files from 2018.", choices: [
+            { text: "Throw them directly into the residential trash bin.", cost: 0, healthDamage: 25, msg: "Identity theft risk. Intact media disks can easily be read on any modern external disk drive." },
+            { text: "Physically snap or cut the disks into pieces before discarding them safely.", cost: 200, healthDamage: 0, msg: "Destruction successful. Physical fragmentation completely destroys the optical reading data track layer." }
+        ]},
+        { text: "You receive a critical notification from an app stating your password was found in a public collection of historical data breaches.", choices: [
+            { text: "Keep using it since your current profile hasn't experienced any unauthorized activity yet.", cost: 0, healthDamage: 35, msg: "Breached. It's only a matter of time before credential stuffing loops target your profiles." },
+            { text: "Change that password immediately everywhere it was ever reused across the web.", cost: 1500, healthDamage: 0, msg: "Smart remediation. Replacing exposed passwords shuts down future automated bot attacks." }
+        ]},
+        { text: "You receive an automated text alert containing an MFA authentication login code that you did not request yourself.", choices: [
+            { text: "Ignore it since the code will expire in a couple of minutes anyway.", cost: 0, healthDamage: 20, msg: "Risky. An unauthorized user has guessed your password and is actively attempting to breach your profile." },
+            { text: "Change your account password immediately because your primary credentials have clearly been leaked.", cost: 1000, healthDamage: 0, msg: "Proactive. Receiving an unrequested code means your first line of defense has failed." }
+        ]},
+        { text: "You use an old smart security camera setup at home that hasn't received a software firmware update from the manufacturer in over four years.", choices: [
+            { text: "Keep it running because the camera lens video stream looks clear and fine.", cost: 0, healthDamage: 30, msg: "Hacked. Outdated IoT hardware often harbors unpatched security vulnerabilities that let outsiders watch your feed." },
+            { text: "Replace it with a modern, actively supported model or segment it entirely away from your home computers.", cost: 4000, healthDamage: 0, msg: "Safe environment. Replacing expired hardware prevents hidden backdoors from compromising your home network." }
+        ]},
+        { text: "You receive an invoice PDF document from a strange business email address you don't recognize, claiming you owe them $45.00.", choices: [
+            { text: "Open the attachment to see what service you are being billed for.", cost: 0, healthDamage: 40, msg: "Infected! The invoice attachment contained hidden macros that downloaded a virus onto your machine." },
+            { text: "Delete the message without opening any links or attachments.", cost: 0, healthDamage: 0, msg: "Clean bypass. Deleting unverified invoice attachments keeps you safe from malicious code drops." }
+        ]},
+        { text: "Your home smart TV displays an option to link to your primary personal Google profile to simplify system logins.", choices: [
+            { text: "Link your primary account so voice controls and profile settings sync up easily.", cost: 0, healthDamage: 20, msg: "Privacy expansion. Smart TVs often log and transmit account telemetry to third-party ad networks." },
+            { text: "Use a secondary throwaway profile or skip account linkage entirely for home appliances.", cost: 0, healthDamage: 0, msg: "Smart. Isolating your main account keeps your personal data footprint small and secure." }
+        ]},
+        { text: "You are using a search engine to find your company's official cloud payroll login page while working from a personal laptop.", choices: [
+            { text: "Click the very first link displayed under the search query results.", cost: 0, healthDamage: 35, msg: "Phished. The top result was a paid spoof site designed to collect employee payroll credentials." },
+            { text: "Type the exact URL address manually or look at your corporate welcome documentation bookmark.", cost: 0, healthDamage: 0, msg: "Safe access. Avoiding search engine ad results prevents landing on copycat login pages." }
+        ]},
+        { text: "A pop-up asks if you want your personal web browser to save your corporate credit card details for easier shopping checkout later.", choices: [
+            { text: "Click 'Save' so you don't have to pull your card out of your wallet next time.", cost: 0, healthDamage: 25, msg: "Vulnerable. If malware infects your browser extension space, it can scrape saved credit cards instantly." },
+            { text: "Decline and type your card info manually, or save it inside an encrypted, dedicated password manager.", cost: 1000, healthDamage: 0, msg: "Excellent security choice. Keeping financial records out of generic browser storage blocks easy theft." }
+        ]},
+        { text: "You get an unexpected calendar meeting invite from an external user containing an attachment named 'Q3_Bonus_Adjustment.html'.", choices: [
+            { text: "Double-click the calendar attachment out of curiosity to review your bonus metrics.", cost: 0, healthDamage: 40, msg: "Breached! The file was a malicious script that scraped your local browser cookies." },
+            { text: "Decline the meeting invite immediately and flag the external sender to security.", cost: 0, healthDamage: 0, msg: "Sharp intuition. Calendar invite attachments are a common method used to bypass corporate email filters." }
+        ]},
+        { text: "You receive an automated prompt on your phone from your company's authentication app asking you to approve a login attempt 15 times in a row.", choices: [
+            { text: "Click approve just to make the annoying notifications stop popping up on your screen.", cost: 0, healthDamage: 45, msg: "Breached. You fell for 'MFA Fatigue' bombing. The hacker now has complete access to your domain profile." },
+            { text: "Deny the request and call your company's IT security helpline immediately to report an active attack.", cost: 1000, healthDamage: 0, msg: "Perfect reaction. Reporting push notification flooding prevents credential takeover windows." }
+        ]},
+        { text: "You want to share a large, non-sensitive work presentation file with a client, but your corporate email attachment size limits block it.", choices: [
+            { text: "Upload the file to an unapproved personal cloud-sharing link you found online.", cost: 0, healthDamage: 25, msg: "Shadow IT hazard. Uploading data to unmanaged platforms violates client privacy regulations." },
+            { text: "Request an official corporate secure sharing link from your IT infrastructure portal.", cost: 1000, healthDamage: 0, msg: "Compliant and secure. Using company-managed channels keeps sharing records protected and traceable." }
+        ]},
+        { text: "You are typing sensitive corporate passwords while sitting next to a stranger on an interstate train ride.", choices: [
+            { text: "Keep typing normally since the stranger is looking out the window anyway.", cost: 0, healthDamage: 20, msg: "Shoulder surfing! The stranger or a nearby camera recorded your exact keystrokes and account handles." },
+            { text: "Attach a magnetic privacy screen filter to your laptop monitor or wait until you arrive at a private space.", cost: 1500, healthDamage: 0, msg: "Perfect privacy guard. Screen filters block side angle viewing completely." }
+        ]},
+        { text: "An email claiming to be from your HR director says you must click a link and fill out a survey or your health insurance will lapse by 5:00 PM today.", choices: [
+            { text: "Panic and click the link immediately to verify your benefits profile.", cost: 0, healthDamage: 40, msg: "Phished. High-pressure threats with artificial deadlines are classic signs of social engineering scams." },
+            { text: "Ignore the link, open your internal employee portal, and verify directly with the benefits group.", cost: 0, healthDamage: 0, msg: "Superb. Resisting high-pressure panic tactics keeps your credentials safe from identity thieves." }
+        ]},
+        { text: "You use a smart thermostat at home that still uses the generic default security access password set by the factory.", choices: [
+            { text: "Leave it as is. Nobody cares about targeting a simple wall thermostat.", cost: 0, healthDamage: 30, msg: "Compromised. Hackers use default appliance keys to join device botnets and scan your home computers." },
+            { text: "Access the device configuration app and update the login password to a unique phrase.", cost: 500, healthDamage: 0, msg: "Great digital hygiene. Securing smart appliances keeps your home network safe from peripheral attacks." }
+        ]},
+        { text: "You get a direct message on Instagram from an old school friend asking for your phone number to help them 'log back into their account'.", choices: [
+            { text: "Send them your cell phone number and give them the code that arrives shortly after.", cost: 0, healthDamage: 45, msg: "Account stolen! The code allowed the hacker to hijack your own Instagram profile using recovery scripts." },
+            { text: "Refuse to share codes or numbers, and check in with your friend outside of Instagram.", cost: 0, healthDamage: 0, msg: "Excellent save. Never share account confirmation codes with anyone, no matter who they claim to be." }
+        ]},
+        { text: "You receive an updated contract agreement file from an external vendor via an unexpected email link.", choices: [
+            { text: "Click the link and download the file setup payload onto your computer.", cost: 0, healthDamage: 35, msg: "Infected. The link delivered malware disguised as a document to bypass standard email scanning tools." },
+            { text: "Reach out to the vendor through a trusted channel to confirm they actually sent the contract.", cost: 500, healthDamage: 0, msg: "Perfect verification. Checking external file sources keeps your corporate assets protected." }
+        ]},
+        { text: "You want to store personal tax files on a personal USB thumb drive that you carry around in your backpack daily.", choices: [
+            { text: "Drag and drop the files straight onto the raw USB drive.", cost: 0, healthDamage: 30, msg: "Data vulnerability. If you drop your backpack or lose the drive, anyone can read your tax records." },
+            { text: "Purchase a hardware-encrypted USB drive or use a password-protected folder script to lock it.", cost: 2000, healthDamage: 0, msg: "Excellent file defense. Encryption prevents anyone from reading your files without the master key." }
+        ]},
+        { text: "You catch a strange device with an unlabelled blinking wire plugged into the back of an office computer terminal.", choices: [
+            { text: "Unplug it and toss it into the electronic desk recycling bin quietly.", cost: 0, healthDamage: 25, msg: "Negligent. A rogue visitor may have planted a physical keylogger, and you just threw away the evidence." },
+            { text: "Leave it alone, snap a photo, and notify your office safety team immediately.", cost: 1000, healthDamage: 0, msg: "Superb. Preserving the physical hardware footprint allows security to pull building security camera footage." }
+        ]},
+        { text: "You get an automated prompt asking to link your personal Amazon shopping account to a smart assistant display in your kitchen.", choices: [
+            { text: "Approve the link to easily purchase items using quick voice commands.", cost: 0, healthDamage: 20, msg: "Data profile creep. Shared household systems can log family patterns and expose order details." },
+            { text: "Keep the assistant isolated from primary purchasing accounts to protect your privacy footprint.", cost: 0, healthDamage: 0, msg: "Wise choice. Keeping your shopping accounts isolated prevents unauthorized household purchases." }
+        ]},
+        { text: "You are installing a free video streaming application that asks to disable your computer's built-in Windows Defender firewall during setup.", choices: [
+            { text: "Disable the firewall temporarily so the app installation can finish successfully.", cost: 0, healthDamage: 45, msg: "System compromise. Turning off your system firewall allows malware to connect to external servers unblocked." },
+            { text: "Cancel the installation immediately and delete the installer file.", cost: 0, healthDamage: 0, msg: "Excellent radar. Any software demanding you disable primary system protections is highly dangerous." }
+        ]},
+        { text: "You notice a coworker's desk has three password reminders written on sticky notes stuck to the edge of their computer screen.", choices: [
+            { text: "Ignore it since it's not your desk and not your personal responsibility.", cost: 0, healthDamage: 20, msg: "Passive vulnerability. Openly visible passwords put your entire team's shared network data pool at risk." },
+            { text: "Remind them privately about password safety, or flag the note hazard to your office safety group.", cost: 500, healthDamage: 0, msg: "Wonderful workplace safety culture. Encouraging good habits protects the company." }
+        ]},
+        { text: "A pop-up on your smartphone offers to download an 'unlimited premium themes pack' from an unverified third-party web forum link.", choices: [
+            { text: "Download and install it to customize your background and icons.", cost: 0, healthDamage: 35, msg: "Spyware warning! The downloaded package ran a background tracking script that scraped your local SMS message history." },
+            { text: "Ignore the promotion and exit the web browser panel entirely.", cost: 0, healthDamage: 0, msg: "Clean bypass. Refusing custom asset files from loose forums prevents automated device background exploit hooks." }
+        ]},
+        { text: "You notice a family member downloading a random browser tool extension that promises to 'find grocery coupon codes automatically'.", choices: [
+            { text: "Let them install it since saving money on groceries helps household expenses.", cost: 0, healthDamage: 30, msg: "Adware injection! The tool logged keystrokes on bank websites and sold the metadata profile tracking blocks." },
+            { text: "Advise them to stick to officially recognized browser webstores and review permissions carefully.", cost: 0, healthDamage: 0, msg: "Excellent intervention. Many free tool extensions act as hidden tracking data scrapers." }
+        ]},
+        { text: "You receive an email that looks like a legitimate flight cancellation notification from an airline, complete with a generic PDF 'Rebooking Schedule' attachment.", choices: [
+            { text: "Open the file promptly to check if your upcoming vacation trip is affected.", cost: 0, healthDamage: 40, msg: "Malware payload! The PDF used an unpatched script to launch an background application download loop." },
+            { text: "Check your flight itinerary directly through the airline's verified official portal or app.", cost: 0, healthDamage: 0, msg: "Smart strategy. Direct validation bypasses email document trapdoors completely." }
+        ]},
+        { text: "An executive assistant leaves a company spreadsheet containing full employee home addresses open on a laptop screen while going to lunch.", choices: [
+            { text: "Leave it open so they don't lose their current sorting position when they return.", cost: 0, healthDamage: 25, msg: "Data vulnerability. Any unauthorized visitor walking past the cubicle row could copy or view that spreadsheet data." },
+            { text: "Lock the computer screen manually or close the notebook panel down for them immediately.", cost: 0, healthDamage: 0, msg: "Great physical support. Protecting visible screens shields company data from internal foot traffic exposure." }
+        ]},
+        { text: "You are setting up a smart watch device and it asks if you want to bypass the PIN code lock function for quicker wrist access.", choices: [
+            { text: "Disable the lock code so you don't have to input numbers while working out.", cost: 0, healthDamage: 30, msg: "Physical breach liability! If you leave your watch on a gym counter, a stranger can read your synced personal text notifications." },
+            { text: "Enforce a separate lock screen PIN for whenever the watch leaves your wrist skin contact.", cost: 500, healthDamage: 0, msg: "Outstanding perimeter care. Restricting local access keeps mobile notification data private." }
+        ]},
+        { text: "A notification warns that your cloud file storage account is out of memory space, presenting a link to a secondary custom host provider to 'increase sync quotas'.", choices: [
+            { text: "Click the alternative provider option and link your data directories over.", cost: 0, healthDamage: 45, msg: "Credential harvest! The alternative host link was a replica screen designed to clone your cloud identity data." },
+            { text: "Manage your file storage via the primary vendor's official dashboard console settings.", cost: 1500, healthDamage: 0, msg: "Perfect remediation. Sticking to official product packages prevents external directory injection traps." }
+        ]},
+        { text: "You receive a phone call where an automated robot voice warns that your tax profile has an active arrest warrant unless you buy retail gift cards immediately.", choices: [
+            { text: "Panic and follow the system instructions to settle the fine.", cost: 30000, healthDamage: 15, msg: "Scam financial loss! Government organizations do not use robot text loops or ask for payment in electronic vouchers." },
+            { text: "Hang up the phone immediately and report the fraud instance to official portals.", cost: 0, healthDamage: 0, msg: "Fast rejection. Recognizing standard payment collection phone scams saves significant financial capital." }
+        ]},
+        { text: "A pop-up notification from your desktop video player application states that you need to download a 'special media codec package' to watch a clip.", choices: [
+            { text: "Click the link and run the installation script payload.", cost: 0, healthDamage: 40, msg: "Ransomware strike! The custom video codec was an encrypted trojan package that locked down your user profiles." },
+            { text: "Use a verified, open-source media player utility that doesn't require extra external download attachments.", cost: 0, healthDamage: 0, msg: "Safe option. Dodging loose media execution wrappers avoids unverified background payload downloads." }
+        ]},
+        { text: "You find an older tablet device in a drawer and decide to give it to a child without verifying its current software update availability.", choices: [
+            { text: "Hand it over directly once it boots up to keep them entertained.", cost: 0, healthDamage: 30, msg: "Network asset exposure. The unpatched legacy device was compromised via a public local network security exploit hook." },
+            { text: "Verify system update channels first, or keep the device completely isolated from your home network.", cost: 1000, healthDamage: 0, msg: "Good perimeter protection. Legacy hardware lacking modern security definitions can endanger shared network lines." }
+        ]},
+        { text: "A friend drops off an old desktop tower computer at your residence, asking you to look through the system files for their old family photo archives.", choices: [
+            { text: "Connect the desktop straight to your primary home internet router line to look up recovery drivers.", cost: 0, healthDamage: 35, msg: "Network infection spread! The old computer was hosting an active worm script that began scanning your local home drives." },
+            { text: "Boot the desktop completely offline without any internet or local network connectivity cables attached.", cost: 500, healthDamage: 0, msg: "Excellent isolation practice. Analyzing legacy external hardware in an offline sandbox prevents local cross-contamination." }
+        ]},
+        { text: "You receive an email from an online electronics marketplace congratulating you on a premium smartphone order you never placed.", choices: [
+            { text: "Click the 'Dispute Order Link' at the bottom of the message to clear your name.", cost: 0, healthDamage: 40, msg: "Phished! The dispute form was a counterfeit page designed to extract your primary bank card numbers." },
+            { text: "Check your bank statements via your official mobile app independently to see if any real charges exist.", cost: 0, healthDamage: 0, msg: "Flawless choice. False invoice baits rely on panic to drive users onto credential harvesting portals." }
+        ]},
+        { text: "A third-party smartphone application asks for continuous real-time background location access even when the system app is fully closed.", choices: [
+            { text: "Approve 'Allow all the time' to avoid pop-up configuration boxes later.", cost: 0, healthDamage: 25, msg: "Telemetry profile leak. The software developer packaged and sold your real-time path tracking logs to data brokers." },
+            { text: "Select 'Only while using the app' or deny location access entirely if it isn't functional.", cost: 0, healthDamage: 0, msg: "Solid privacy boundary. Limiting telemetry prevents continuous background tracking leaks." }
+        ]},
+        { text: "You are setting up an account on a digital design platform and notice there is no prompt or checkbox option to enable multi-factor login verification.", choices: [
+            { text: "Proceed anyway with a basic password string since they don't support modern tools.", cost: 0, healthDamage: 30, msg: "Vulnerable account layer. The platform profile was breached six months later via a simple password spray list." },
+            { text: "Use an extremely long unique passphrase for that specific platform to isolate any future breach risks.", cost: 0, healthDamage: 0, msg: "Excellent isolation. Maximizing single-point password length mitigates risks on systems lacking MFA assets." }
+        ]},
+        { text: "An unknown text message profile claims they are an old colleague who changed numbers, asking you to click an attached picture file.", choices: [
+            { text: "Download and open the image file link to see who it is.", cost: 0, healthDamage: 35, msg: "Exploit execution! The image string used a modified formatting wrapper that compromised your local phone messaging client." },
+            { text: "Delete the text string and avoid opening data attachments from unknown phone numbers.", cost: 0, healthDamage: 0, msg: "Smart protection. Loose messaging links are increasingly used to push automated mobile malware payloads." }
+        ]},
+        { text: "You notice an unknown laptop entry listed on your home Wi-Fi router's connected network client display panel.", choices: [
+            { text: "Ignore it, assuming it belongs to a neighbor's smart home system or an appliance asset.", cost: 0, healthDamage: 35, msg: "Network data breach! An outsider successfully cracked your old router passphrase and intercepted unencrypted traffic streams." },
+            { text: "Update your primary Wi-Fi router password key to an advanced passphrase string immediately, resetting all devices.", cost: 1500, healthDamage: 0, msg: "Fantastic remediation. Clearing network validation keys flushes unauthorized snoopers out of local lines." }
+        ]},
+        { text: "A shared company office printer panel displays a notification that a print job containing internal budget notes was canceled but left in the local hardware memory.", choices: [
+            { text: "Leave the physical machine alone and walk back to your workstation cubicle.", cost: 0, healthDamage: 25, msg: "Data leak opportunity. The next user to debug the hardware cache cleared the log and stored the sensitive financial records." },
+            { text: "Access the hardware control menu options to execute a full local document memory wipe routine.", cost: 500, healthDamage: 0, msg: "Superb operational awareness. Network printing devices frequently cache data files internally." }
+        ]},
+        { text: "You receive an email alert from a file utility tool stating that someone has requested to share an anonymous folder path with your address link.", choices: [
+            { text: "Open the folder directory path out of curiosity to inspect its file contents.", cost: 0, healthDamage: 40, msg: "Malware drive-by! Inspecting the directory path launched an automated file download loop containing tracker tools." },
+            { text: "Decline the link request and mark the sender account as an unverified external source.", cost: 0, healthDamage: 0, msg: "Clean defense. Blindly opening shared external directories bypasses clean web browsing lines." }
+        ]},
+        { text: "A remote technician claims they need to install an open-source remote-desktop access client onto your station to patch a generic system error line.", choices: [
+            { text: "Approve the download and read out the remote access system validation codes.", cost: 0, healthDamage: 45, msg: "System take-over! The unauthorized party cleaned out your active browser password keys and locked your account profiles." },
+            { text: "Refuse the request and verify the technician identity through your primary company internal directories.", cost: 1000, healthDamage: 0, msg: "Perfect verification rule. Never hand out system remote access tokens to unsolicited callers." }
+        ]},
+        { text: "You decide to store copies of your physical driver's license and passport documents on an unencrypted public cloud storage platform.", choices: [
+            { text: "Upload the raw scan images directly so you always have a copy handy.", cost: 0, healthDamage: 35, msg: "Identity threat vector. An automated cloud directory scraping script located the open profile and extracted your PII records." },
+            { text: "Store sensitive personal documents inside an encrypted archive vault file wrapper before uploading.", cost: 1000, healthDamage: 0, msg: "Excellent defense. Encrypting target data objects ensures they remain unreadable even if cloud storage profiles leak." }
+        ]},
+        { text: "A browser notification message prompt states that a website you are visiting wants to enable 'Desktop Push Notifications' for your system.", choices: [
+            { text: "Click 'Allow' to ensure the web content renders correctly on your display.", cost: 0, healthDamage: 25, msg: "Malicious spam loops! The site began pushing counterfeit virus alerts to your desktop pane to trick you into purchasing scam cleaner tools." },
+            { text: "Click 'Block' or deny the permission request prompt completely.", cost: 0, healthDamage: 0, msg: "Wise move. Blocking background browser alert options prevents noisy malvertising injection loops." }
+        ]},
+        { text: "You are retiring an older home office network storage drive array and planning to sell it on a local community marketplace platform.", choices: [
+            { text: "Delete the files using standard system commands and drop the hardware off to the buyer.", cost: 0, healthDamage: 35, msg: "Data reconstruction breach! The buyer ran basic open-source file recovery tools and copied old family financial records." },
+            { text: "Execute a multi-pass secure hardware data destruction routine or pull the physical disks entirely.", cost: 1000, healthDamage: 0, msg: "Perfect termination. Secure wiping routines prevent legacy magnetic data sectors from being reconstructed." }
+        ]},
+        { text: "A pop-up alert inside a messaging application states that a new software update is available, offering a direct link file instead of pointing to the system store app.", choices: [
+            { text: "Click the direct installation link to bypass system application store loading delays.", cost: 0, healthDamage: 40, msg: "Trojan infection! The raw patch executable was embedded with background tracking code lines." },
+            { text: "Navigate to the official device marketplace app manually to locate validated software patch versions.", cost: 0, healthDamage: 0, msg: "Smart method. Sourcing patches from verified curation marketplaces screens out dangerous file modifications." }
+        ]},
+        { text: "You are connecting a brand-new smart home thermostat tool to your network and notice it uses an unencrypted communication line during local configuration loops.", choices: [
+            { text: "Complete the installation sequence anyway since it's just a wall temperature device.", cost: 0, healthDamage: 25, msg: "Peripheral network compromise. A sniffer setup nearby harvested your primary home network key string during the raw broadcast loops." },
+            { text: "Configure the device via an isolated 'Guest Network' line path on your router, keeping your home assets separate.", cost: 1000, healthDamage: 0, msg: "Outstanding network segmentation! Guest networks keep vulnerable household appliances isolated from primary systems." }
+        ]},
+        { text: "An unknown profile sends a message on a professional network offering to mail you a physical novelty desk gadget as a promotional registration prize.", choices: [
+            { text: "Provide your home or corporate mailing address and accept the package.", cost: 0, healthDamage: 30, msg: "Targeted physical scam! The mailed gadget contained a hidden USB keyboard emulator that executed commands when tested." },
+            { text: "Decline promotional physical gifts from unverified external organization profiles.", cost: 0, healthDamage: 0, msg: "Excellent caution. Physical social engineering tactics can include dropping malicious corporate novelties." }
+        ]},
+        { text: "You notice that your office computer browser has a new, uninstalled search engine toolbar tracking extension added without your direct knowledge.", choices: [
+            { text: "Keep utilizing the browser since it still displays your standard search query options.", cost: 0, healthDamage: 30, msg: "Data interception failure. The rogue extension cloned and redirected your web browsing history to malicious tracking loops." },
+            { text: "Immediately remove the extension item and execute a full local malware scan routine.", cost: 1000, healthDamage: 0, msg: "Smart reaction. Extraneous toolbar elements often point to malicious background bundle installations." }
+        ]},
+        { text: "A text message claiming to be from your electricity service vendor warns that your office power will be terminated unless a bill is cleared via a crypto terminal path.", choices: [
+            { text: "Follow the text link details to submit payment assets under urgency.", cost: 25000, healthDamage: 15, msg: "Financial fraud loss! Utility teams never demand payment operations via alternative cryptocurrency asset paths." },
+            { text: "Ignore the message string and check your physical service ledger bills directly via verified client phone systems.", cost: 500, healthDamage: 0, msg: "Flawless check. Recognizing urgency tactics in text communications halts swift financial loss vectors." }
+        ]},
+        { text: "You are updating your corporate profile credentials and decide to alter your old password string by merely changing the last digit character from 1 to 2.", choices: [
+            { text: "Apply the update to quickly bypass the corporate human resources expiration check box.", cost: 0, healthDamage: 35, msg: "Credential cracking vulnerability! Hackers utilize automated wordlist mutations to guess simple password iteration changes easily." },
+            { text: "Generate a completely fresh random phrase block inside a secure password tool setup.", cost: 1000, healthDamage: 0, msg: "Superb credentials hygiene. Generating non-sequential random word strings breaks standard dictionary attacks." }
+        ]},
+        { text: "An unknown email sender profile presents a web link path offering a collection of free stock photography files for your project marketing presentation.", choices: [
+            { text: "Click the path link to review the imagery folders.", cost: 0, healthDamage: 35, msg: "Drive-by injection! The web asset hosted script hooks that hijacked your current browser identity strings." },
+            { text: "Utilize verified corporate internal library banks or major subscription image platforms.", cost: 1500, healthDamage: 0, msg: "Excellent strategy. Using trusted corporate media networks shields operations from malicious web content scripts." }
+        ]},
+        { text: "You are checking your emails while traveling on a transit bus and a neighboring passenger sits close enough to view your smartphone screen layout.", choices: [
+            { text: "Continue processing corporate communication replies since you are working on a tight timeline.", cost: 0, healthDamage: 20, msg: "Visual reconnaissance! The near traveler recorded sensitive internal management details directly from your active screen view." },
+            { text: "Tilt your device display panel down or stop managing internal business profiles until your space is private.", cost: 0, healthDamage: 0, msg: "Smart physical data boundaries. Restricting visibility protects business documentation from simple sight tracking." }
+        ]},
+        { text: "A pop-up message on a media hub site states that your desktop browser system fonts are broken, providing an installer file patch to restore clean formatting.", choices: [
+            { text: "Execute the downloaded installation package to repair your text alignment.", cost: 0, healthDamage: 45, msg: "Trojan compromise! The font file wrapper was an execution engine that deployed tracking assets onto your station drive." },
+            { text: "Exit the website window or let your local device operating system manage font assets internally.", cost: 0, healthDamage: 0, msg: "Excellent decision. Counterfeit asset update prompts are standard delivery pathways for modern malware packs." }
+        ]},
+        { text: "You receive an invoice notice for web hosting services from a vendor name your organization has never used or signed up with.", choices: [
+            { text: "Open the document files to see if an internal colleague signed up for an account setup.", cost: 0, healthDamage: 35, msg: "Infection vector! Opening the attached file asset activated background tracking macro tools." },
+            { text: "Forward the unverified ledger email to your internal audit or finance security groups directly.", cost: 500, healthDamage: 0, msg: "Proper handling protocol. Reviewing unknown invoices through security pipelines limits network payload execution risks." }
+        ]},
+        { text: "A workspace employee discovers a loose piece of paper containing clear system access passwords dropped on the hallway floor runner.", choices: [
+            { text: "Toss the paper slip into a nearby waste bin basket without alerting anyone.", cost: 0, healthDamage: 25, msg: "Vulnerability gap left open. The active credentials remain unchanged, leaving a potential system back door active if duplicated." },
+            { text: "Hand the credential document straight to the internal security manager to coordinate a force-reset on that profile block.", cost: 1000, healthDamage: 0, msg: "Outstanding reaction! Flagging active loose credentials ensures the compromised path is safely cycled." }
+        ]},
+        { text: "You notice that your office computer's built-in anti-virus software application panel has its background threat defense checks disabled or paused.", choices: [
+            { text: "Ignore the alert status line since you need to complete a complex report without performance throttling.", cost: 0, healthDamage: 40, msg: "Active infection! A hidden piece of malware had disabled the anti-virus engine to drop advanced remote tracking scripts unmonitored." },
+            { text: "Enable the real-time background protection engine immediately and trigger a full system disk scan routine.", cost: 1500, healthDamage: 0, msg: "Perfect restoration. Keeping local security tools active is mandatory for stopping live host infiltration chains." }
+        ]},
+        { text: "An unknown profile on a professional directory platform asks to download an alternative messaging platform engine to continue an interview stream.", choices: [
+            { text: "Download the custom installation tool link they send to ensure you get the job role.", cost: 0, healthDamage: 45, msg: "Severe compromise! The messaging software tool was custom spyware designed to drain local browser wallet keys." },
+            { text: "Insist on sticking to mainstream verified corporate communication channels or corporate recruitment lines.", cost: 0, healthDamage: 0, msg: "Smart boundary care. Rejecting unverified communications software keeps system assets secure." }
+        ]},
+        { text: "You are disposing of a broken desktop office workstation that fails to power on or boot up into its system screen.", choices: [
+            { text: "Send the hardware tower straight to an external metal disposal heap as it is.", cost: 0, healthDamage: 35, msg: "Data leak threat. The hard drive components were completely fine; tech savvy salvagers extracted the platters to scrape local files." },
+            { text: "Manually extract the physical hard drive storage hardware to perform physical destruction loops.", cost: 500, healthDamage: 0, msg: "Proper physical security processing. Physical hardware destruction guarantees storage data remains permanently unrecoverable." }
+        ]},
+        { text: "A remote caller claiming to be from a courier service asks you to confirm your birthdate and home address details to release a surprise parcel package.", choices: [
+            { text: "Provide the personal details requested so the courier delivery can proceed.", cost: 0, healthDamage: 30, msg: "Identity harvesting loop! The social engineer used your targeted PII details to bypass security checkpoint forms at your bank." },
+            { text: "Refuse to yield identifiers over phone channels and ask for a verified online tracking case number.", cost: 0, healthDamage: 0, msg: "Excellent response. Protecting personal profile attributes stops credential mapping networks cold." }
+        ]},
+        { text: "You are setting up an online profile and decide to utilize a password that includes your birth year and family pet name string to ensure it's easy to remember.", choices: [
+            { text: "Apply the easy passphrase string layout across your account portal structures.", cost: 0, healthDamage: 35, msg: "Account takeover risk! Automated profiling scripts scrape social network histories to guess birth years and pet keywords easily." },
+            { text: "Utilize an unpredictable long string of diverse letter characters stored safely inside a digital vault system.", cost: 1000, healthDamage: 0, msg: "Top-tier defense alignment. Moving away from personally identifiable password keywords shuts down simple targeting bots." }
+        ]},
+        { text: "An automated popup window inside your corporate browser panel warns that an active browser file extension tool wants permission to write and modify all page data streams.", choices: [
+            { text: "Click accept to keep the current utility working smoothly without functional delays.", cost: 0, healthDamage: 35, msg: "Data logging injection! The extension app began capturing cleartext password inputs on login page panels." },
+            { text: "Deny the advanced file modification request or remove the application extension package entirely.", cost: 1000, healthDamage: 0, msg: "Outstanding vigilance. Restricting extension authorization paths blocks browser manipulation scripts." }
+        ]},
+        { text: "You need to access an internal corporate intranet system from home and remember your colleague sent you the access link path via a public personal messaging app string.", choices: [
+            { text: "Click the path link directly inside the personal chat app to log onto the internal console window.", cost: 0, healthDamage: 30, msg: "Data leakage hazard. Corporate system path configurations can be logged by third-party database brokers hosting personal chats." },
+            { text: "Log onto your company's official corporate portal network via a secure managed workstation connection line.", cost: 2000, healthDamage: 0, msg: "Perfect alignment. Sticking to authorized enterprise entry lanes maintains clear corporate access tracking records." }
+        ]},
+        { text: "A direct message alert on your social platform presents a video thumbnail that says: 'Look at this funny group scene clip you were tagged in!'", choices: [
+            { text: "Click the thumbnail link asset to watch the media file playback loop.", cost: 0, healthDamage: 40, msg: "Credential clone trap! The link path loaded a counterfeit social login panel that captured your password tokens." },
+            { text: "Ignore the alert or report the profile entry if the interaction seems highly erratic for that contact.", cost: 0, healthDamage: 0, msg: "Smart protection radar. Tagging clickbait loops are a standard social strategy for bulk profile theft." }
+        ]},
+        { text: "You are working in a shared innovation center space and need to leave your station briefly to pick up a document package from the reception desk.", choices: [
+            { text: "Leave your workstation display screen active since you will return within sixty seconds.", cost: 0, healthDamage: 25, msg: "Local physical compromise! A close traveler inserted an automated script drive that read local user credentials." },
+            { text: "Trigger your manual operating system screen lock shortcut keys instantly before moving away.", cost: 0, healthDamage: 0, msg: "Perfect habit loop. Fast workstation locking keeps platform instances protected against local opportunistic interference." }
+        ]},
+        { text: "An unverified social profile messages you claiming they represent an online community sweepstakes foundation and need your phone string to link an award card.", choices: [
+            { text: "Submit your primary mobile phone digits to register for the balance payout.", cost: 0, healthDamage: 30, msg: "SIM swapping risk! The threat group used your phone profile indicators to begin social engineering cellular provider routing networks." },
+            { text: "Block the communication stream immediately and exit the platform environment space safely.", cost: 0, healthDamage: 0, msg: "Clean action. Dodging sweepstakes bait drops cuts down social profile mapping vectors." }
+        ]},
+        { text: "You notice that a corporate database system containing unreleased product designs can be accessed without inputting an MFA token step code.", choices: [
+            { text: "Keep using the portal lane quietly without bringing it up to avoid workflow verification delays.", cost: 0, healthDamage: 35, msg: "Corporate data exposure! An automated script located the open authentication path and downloaded the system data blueprints." },
+            { text: "Notify the enterprise IT security desk about the missing multi-factor authentication configuration loop immediately.", cost: 1500, healthDamage: 0, msg: "Superb systemic awareness! Reporting missing multi-factor entry points safeguards broad company property assets." }
+        ]},
+        { text: "A phone notification alert from your primary email service states that a new backup recovery phone number was successfully added to your master settings profile.", choices: [
+            { text: "Assume it's an automated maintenance update cycle triggered by your service provider.", cost: 0, healthDamage: 45, msg: "Profile loss! An attacker logged into your account using a leaked key and updated recovery options to lock you out permanently." },
+            { text: "Access your account profile settings panel immediately to strip out the unknown contact and update your primary credentials.", cost: 2000, healthDamage: 0, msg: "Incredible speed. Active configuration verification prevents threat actors from finalizing an account takeover scenario." }
+        ]},
+        { text: "You are cleaning out your personal workspace desk drawer and notice an envelope containing older corporate credit card statements from previous years.", choices: [
+            { text: "Toss the paper sheets directly into the common trash bin basket.", cost: 0, healthDamage: 30, msg: "Data scavenging breach! Dumpster diving rings extracted the physical card account indices to construct fraudulent profiles." },
+            { text: "Pass the document sheets directly into a certified secure shredding bin repository.", cost: 500, healthDamage: 0, msg: "Proper document handling. Shredding sensitive financial statements stops paper identity data harvesting chains completely." }
+        ]},
+        { text: "An online streaming tool platform prompts you to install an administrative web package plugin to watch high-definition video feeds.", choices: [
+            { text: "Approve the installation file to enable smooth high-definition movie rendering.", cost: 0, healthDamage: 40, msg: "System compromise! The advanced plugin pack acted as an active keylogger engine recording desktop interactions." },
+            { text: "Exit the media hub platform and locate a trusted mainstream streaming provider channel.", cost: 0, healthDamage: 0, msg: "Excellent protective judgment. Demands for admin plugins to display web media are standard trojan injection indicators." }
+        ]},
+        { text: "You receive an email from a popular delivery portal containing an attachment file label indicating an 'Address Corrigendum Summary Document'.", choices: [
+            { text: "Open the file attachment to see if an item package is being returned to your office.", cost: 0, healthDamage: 35, msg: "Malware payload deploy! The script wrapper inside the document executed an background tracking tool engine." },
+            { text: "Delete the unverified delivery message string without interaction or tracking links clicks.", cost: 0, healthDamage: 0, msg: "Safe response routine. Avoiding loose delivery update attachments blocks automated payload drops." }
+        ]},
+        { text: "A coworker notes they can save space on their system drive by turning off the local operating system's automatic background file recovery tools.", choices: [
+            { text: "Agree and follow the optimization step layout to clear system memory blocks.", cost: 0, healthDamage: 30, msg: "System recovery failure! When an operational error occurred later, your unbacked work files were totally unrecoverable." },
+            { text: "Maintain active local and cloud background system file recovery assets consistently.", cost: 1500, healthDamage: 0, msg: "Smart continuity logic. Preserving automated backup snapshots shields business files from device data loss." }
+        ]},
+        { text: "You discover a spreadsheet document containing internal office team names and corporate emails hosted on an open public website page.", choices: [
+            { text: "Leave it there since it does not contain private password strings or financial numbers.", cost: 0, healthDamage: 25, msg: "Spear-phishing target list! Attackers cloned the sheet to launch highly targeted workplace email campaigns." },
+            { text: "Report the open URL link path to your organization's digital compliance officer immediately.", cost: 1000, healthDamage: 0, msg: "Superb compliance insight. Limiting the public data footprint of corporate teams halts targeted tracking loops." }
+        ]},
+        { text: "An unknown profile sends an email claiming they discovered a critical security error on your personal website, offering a text file with details.", choices: [
+            { text: "Download and view the text file report to see what bug they found.", cost: 0, healthDamage: 35, msg: "Exploit delivery! The file used a double-extension format to execute background malware code on your laptop." },
+            { text: "Delete the unsolicited email report or check website analytics independently.", cost: 0, healthDamage: 0, msg: "Wise choice. Unsolicited external bug reports are frequently masks for malicious file drops." }
+        ]},
+        { text: "You are logging into your workplace dashboard from a hotel lobby computer station to review a non-sensitive calendar appointment date.", choices: [
+            { text: "Log onto the platform panel, check the meeting time, and close the browser window tabs.", cost: 0, healthDamage: 35, msg: "Session data hijacked! The shared kiosk station had a hardware keylogger that captured your active corporate login profile tokens." },
+            { text: "Avoid typing corporate credentials onto unmanaged public shared terminal devices entirely.", cost: 0, healthDamage: 0, msg: "Top tier security stance. Restricting enterprise entry to trusted corporate managed hardware prevents endpoint snooping risks." }
+        ]},
+        { text: "A popup notification from an optimization application states that your laptop registry is fragmented and needs immediate tuning via a custom software package.", choices: [
+            { text: "Click the optimization button to proceed with the system clean.", cost: 0, healthDamage: 40, msg: "Scareware trap! The registry cleaner utility was actually a piece of ransomware that encrypted local folder paths." },
+            { text: "Close the software window panel and let default operating system maintenance utilities handle system files.", cost: 0, healthDamage: 0, msg: "Perfect awareness. Scareware tools weaponize panic notifications to manipulate users into launching harmful code paths." }
+        ]},
+        { text: "You are setting up an administrative profile path on a new database hub and decide to reuse a previous password phrase layout from a legacy system.", choices: [
+            { text: "Apply the older password structure to guarantee you remember it easily during setup phases.", cost: 0, healthDamage: 35, msg: "Credential reuse failure! The legacy platform database had leaked online years ago, giving automated brute tools easy entry." },
+            { text: "Generate a completely separate, long random credential structure using password creation software packages.", cost: 1000, healthDamage: 0, msg: "Outstanding database hygiene. Keeping platform keys strictly unique ensures individual breaches cannot chain across network applications." }
+        ]},
+        { text: "An online digital shop offers a premium web template package for free if you download the asset bundle from an unverified cloud link.", choices: [
+            { text: "Download the free template bundle to save organization budget capital on your next project site.", cost: 0, healthDamage: 40, msg: "Backdoor code injection! The free template code was packaged with hidden scripts that gave attackers site control." },
+            { text: "Purchase authorized media assets via official source marketplaces or use clean open repositories.", cost: 3000, healthDamage: 0, msg: "Wise budget allocation. Pirated web components are primary entry points for hidden malicious script implants." }
+        ]},
+        { text: "You notice that your office team's shared network storage folder path has been set to open access for 'All Anonymous Web Users'.", choices: [
+            { text: "Leave it open so external independent contractors can access shared asset sheets easily without authorization screens.", cost: 0, healthDamage: 40, msg: "Massive information leak! A data crawler engine detected the open folder and archived internal team files publicly." },
+            { text: "Restrict path access rights to authenticated internal organizational user groups immediately.", cost: 1500, healthDamage: 0, msg: "Superb folder permission management. Keeping network access rights limited to authenticated profiles maintains digital privacy lines." }
+        ]},
+        { text: "A text message notification from an electronic retail merchant states that your product profile has been locked due to erratic login locations, offering a verification path link.", choices: [
+            { text: "Click the text link to walk through identity restoration steps quickly.", cost: 0, healthDamage: 35, msg: "Smishing trap! The fake restoration engine cloned your basic personal security questionnaire inputs." },
+            { text: "Delete the text string and review account status via an independent browser login path manually.", cost: 0, healthDamage: 0, msg: "Perfect safety response. Navigating around text links shields users from clever mobile scam traps." }
+        ]},
+        { text: "You are setting up a personal digital camera system at home that saves imagery files straight to an online cloud directory panel.", choices: [
+            { text: "Leave the cloud file path public so you can share family image galleries with friends easily.", cost: 0, healthDamage: 30, msg: "Privacy data leak! Facial matching search tools indexed the open library, exposing personal imagery files publically." },
+            { text: "Enforce a separate access login password screen for all cloud storage media paths.", cost: 500, healthDamage: 0, msg: "Smart file access control. Securing cloud endpoints blocks automated web scanning loops from mining private personal data files." }
+        ]},
+        { text: "An email format claiming to be an official automated notification from your workspace collaboration platform states you have two missed audio messages, presenting an audio file playback asset.", choices: [
+            { text: "Click the link asset to listen to the missed business audio communication recording.", cost: 0, healthDamage: 40, msg: "Account takeover! The playback link executed a token hijacking script that copied active web browser cookie strings." },
+            { text: "Open your collaboration tool suite manually to inspect active notification icons inside the official interface.", cost: 0, healthDamage: 0, msg: "Excellent radar. Direct verification through application consoles screens out clever communication hook spoofs." }
+        ]},
+        { text: "A coworker asks to print out a personal financial document from an unlabelled USB memory drive using your dedicated desktop machine terminal interface.", choices: [
+            { text: "Insert the drive into your machine to assist them with the quick print task.", cost: 0, healthDamage: 45, msg: "Malware spillover strike! The personal thumb drive was hosting background root infection scripts that jumped to your workstation." },
+            { text: "Direct them to use a dedicated standalone network kiosk printer or check file safety options first.", cost: 500, healthDamage: 0, msg: "Excellent protective perimeter behavior. Isolating unverified media sticks preserves local terminal stability." }
+        ]},
+        { text: "You receive an invitation link on a messaging application offering to let you test a beta version of an upcoming mobile puzzle game app.", choices: [
+            { text: "Download the raw installation payload package onto your smartphone to test it out.", cost: 0, healthDamage: 35, msg: "Mobile banking trojan! The unverified game app hosted a background process layer that scraped input text fields." },
+            { text: "Refuse unverified test application files and stick to validated app store download platforms.", cost: 0, healthDamage: 0, msg: "Smart mobile hygiene. Restricting application deployments to verified vendor digital marketplaces keeps your smartphone safe." }
+        ]},
+        { text: "An executive director notes they are keeping a text file containing master vendor service keys stored directly on their cloud workspace screen surface.", choices: [
+            { text: "Leave it alone since their cloud access layer is protected by a standard company single sign-on screen.", cost: 0, healthDamage: 35, msg: "Data vulnerability multiplier. An accidental screen sharing loop exposed the text file contents to external webinar guests." },
+            { text: "Advise them to store all operational validation keys inside the company's enterprise password safe vault engine.", cost: 1000, healthDamage: 0, msg: "Outstanding key storage guidance. Relocating plain text credentials to safe vaults stops unexpected information leakage." }
+        ]},
+        { text: "You notice an unknown device labeled 'Network Smart Speaker' trying to establish a local pairing sequence with your desktop workstation via bluetooth.", choices: [
+            { text: "Approve the pairing request window to clear the constant system connection alert loops.", cost: 0, healthDamage: 30, msg: "Audio surveillance risk! The rogue device was placed nearby to bridge and capture local terminal data lines over the air." },
+            { text: "Deny the connection sequence and report the unknown hardware footprint to office safety groups.", cost: 1000, healthDamage: 0, msg: "Fantastic security posture. Rejecting unsolicited connection pairings prevents peripheral hardware hijacking tracks." }
+        ]},
+        { text: "A web platform states that you can receive a premium cloud translation app trial if you link your main organization profile credentials to their platform interface page.", choices: [
+            { text: "Link your identity profile asset to save translation processing timeline delays.", cost: 0, healthDamage: 35, msg: "Profile permission abuse! The platform directory configuration had broad rights that scraped your internal company address fields." },
+            { text: "Utilize standalone sandbox throwaway accounts or review permission scope screens with IT teams first.", cost: 1500, healthDamage: 0, msg: "Smart access validation. Restricting single sign-on link authorizations blocks external data scraping frameworks." }
+        ]},
+        { text: "You discover that your home file server backup routines have been throwing processing failures for the past three consecutive weeks.", choices: [
+            { text: "Ignore the backup notifications since the primary hard drive components sound quiet and functional.", cost: 0, healthDamage: 30, msg: "Operational continuity loss! The main storage unit crashed two days later, destroying all family records irreversibly." },
+            { text: "Investigate the processing failure instantly, clear log issues, and restore clean backup verification metrics.", cost: 1000, healthDamage: 0, msg: "Perfect operational readiness. Verifying and correcting data backup health keeps files secure against hardware dropouts." }
+        ]},
+        { text: "An unknown profile sends a message on an active workspace channel presenting a compressed file link labeled 'Urgent Customer Feedback Logs'.", choices: [
+            { text: "Download and extract the archive folder items to process the client feedback quickly.", cost: 0, healthDamage: 40, msg: "Infiltration payload run! The archive contained a hidden executable file that spawned local background remote tools." },
+            { text: "Verify the sender profile index or report the interaction line to your active response center teams.", cost: 1000, healthDamage: 0, msg: "Top tier data checking. Treating loose file package links with high suspicion prevents automated compromise paths." }
+        ]},
+        { text: "A popup advertisement window on a streaming platform states your local media engine is missing an updated license key code element, offering a link button.", choices: [
+            { text: "Click the link button to retrieve the digital license asset patch.", cost: 0, healthDamage: 35, msg: "Malvertising vector! The download script was a tracking framework that copied local network data profiles." },
+            { text: "Close the website tab path and keep your core browser applications updated via standard channels.", cost: 0, healthDamage: 0, msg: "Perfect choice. Dismissing browser multimedia optimization alerts prevents malvertising script drops." }
+        ]},
+        { text: "You catch a facility visitor walking behind an active service desk array to take photographs of local network server line placements.", choices: [
+            { text: "Ignore them, assuming they are an external electrical engineering technician mapping building facilities.", cost: 0, healthDamage: 30, msg: "Physical intelligence compromise! The actor used the server line photos to plant a customized bypass link device later that night." },
+            { text: "Intervene politely to check their visitor badge status and escort them back to the reception area desk.", cost: 1000, healthDamage: 0, msg: "Outstanding physical asset protection. Challenging unauthorized building photography mitigates structural exploitation paths." }
+        ]},
+        { text: "A corporate email alert from an unverified address states that your corporate health insurance policy needs validation details via a linked questionnaire form.", choices: [
+            { text: "Fill out the online identity questionnaire form to prevent policy cancellation loops.", cost: 0, healthDamage: 40, msg: "Phishing credential capture! The spoof questionnaire harvested your primary government identifier indexes." },
+            { text: "Report the unverified insurance request message to the human resources desk via your internal chat tools.", cost: 500, healthDamage: 0, msg: "Proper protection path. Out-of-band human resources checkups stop advanced social identity harvesting plays cold." }
+        ]},
+        { text: "You notice that your smartphone device is constantly dropping its cellular link and flashing a 'SIM Card Unregistered' status error code line.", choices: [
+            { text: "Assume it is a minor cell network coverage dropout or a transient hardware glitch line.", cost: 0, healthDamage: 45, msg: "SIM swap disaster! Fraud rings successfully hijacked your cell identity tracking to drain your bank profile balances via SMS codes." },
+            { text: "Contact your primary mobile provider infrastructure line immediately from an independent phone to lock profile keys.", cost: 1000, healthDamage: 0, msg: "Excellent emergency response speed. Rapid communication with mobile carriers during signal dropouts mitigates profile interception." }
+        ]},
+        { text: "A workspace supervisor writes down the master system single-sign-on validation password phrase directly onto a plastic desk partition face.", choices: [
+            { text: "Leave it alone since only cleared internal facility team members walk down that office hallway space.", cost: 0, healthDamage: 30, msg: "Physical corporate breach! An evening sanitation contractor photographed the phrase to trade access tokens online." },
+            { text: "Wipe the credential marking away privately and ask them to utilize an authorized enterprise password manager tool.", cost: 500, healthDamage: 0, msg: "Wonderful workplace collaboration safety. Erasing visible credential strings preserves shared network perimeter defenses." }
+        ]},
+        { text: "An online platform offering custom digital presentation layouts demands that you disable your local web browser security shields to load its script assets.", choices: [
+            { text: "Disable your tracking protection shields to leverage the design layouts easily.", cost: 0, healthDamage: 35, msg: "Browser tracking capture! The site script loops injected persistent tracking pixels that mined local profile traffic." },
+            { text: "Exit the custom design marketplace site and find a secure, compliant presentation alternative asset tool.", cost: 0, healthDamage: 0, msg: "Smart protection intuition. Web resources demanding the deactivation of security layers are fundamentally unsafe." }
+        ]},
+        { text: "You receive an incoming call where the individual claims they are an internal network infrastructure auditor and require you to read out your device serial keys.", choices: [
+            { text: "Read the device chassis serial indicators to assist with their technical tracking task.", cost: 0, healthDamage: 25, msg: "Social reconnaissance! The caller utilized the target asset serial profile indicators to clone your device configuration matrix later." },
+            { text: "Refuse to supply hardware asset indices over voice links and request an official IT service ticket line item context.", cost: 500, healthDamage: 0, msg: "Perfect verification rule. Standard technology groups do not solicit technical asset parameters via incoming random phone links." }
+        ]},
+        { text: "You are archiving older paper customer contact files and notice the storage box cannot fit into the crowded locked document vault room.", choices: [
+            { text: "Leave the file box resting in the open hallway aisle corridor until space clears out next month.", cost: 0, healthDamage: 35, msg: "Information leakage event. Loose customer profile sheets were indexed by unverified visitors touring the building rooms." },
+            { text: "Coordinate an immediate secure shredding collection wave or secure a temporary internal locked storage cabinet space.", cost: 1000, healthDamage: 0, msg: "Excellent physical data management. Maintaining secure containment chains for paper files stops physical identity harvesting paths." }
+        ]},
+        { text: "A popup notification from your browser utility tool indicates that an active web store purchase page is using an unsecure data connection type.", choices: [
+            { text: "Proceed to input your credit card details anyway since the digital shop belongs to a known family brand.", cost: 0, healthDamage: 35, msg: "Credit data interception! Your cleartext payment parameters were scraped via an active intermediary network interceptor loop." },
+            { text: "Cancel the purchasing sequence instantly and locate a merchant utilizing fully secure data transit channels.", cost: 0, healthDamage: 0, msg: "Flawless check. Sticking to validated encrypted communication pathways ensures clear financial parameter containment." }
+        ]},
+        { text: "You are setting up a personal file hub at home and decide to skip assigning user access profiles, leaving everything under a single root admin account setup.", choices: [
+            { text: "Apply the single administrator setup to avoid configuring individual family user tracking folders.", cost: 0, healthDamage: 30, msg: "Internal data loss! An accidental software wipe from a tablet client deleted the global home data archive folder chain." },
+            { text: "Enforce isolated, limited-privilege user access accounts for separate home media network participants.", cost: 1000, healthDamage: 0, msg: "Superb access control implementation. Enforcing the rule of least privilege blocks widespread unintentional directory destruction." }
+        ]},
+        { text: "An email from an external web address claims your business organization profile has been cited for trademark infringement, providing a link to view the image violation file.", choices: [
+            { text: "Click the web link path to view the targeted corporate image citation file immediately.", cost: 0, healthDamage: 40, msg: "Browser exploitation event! The malicious path linked to a compromised landing page that scraped system login session records." },
+            { text: "Forward the legal claim notification directly to your internal legal counsel or corporate compliance office pipeline.", cost: 1000, healthDamage: 0, msg: "Smart organizational escalation. Processing legal threats through dedicated internal compliance lanes isolates external malicious exploit anchors." }
+        ]},
+        { text: "You notice that your office wireless configuration profiles include an active automatic connection option for any 'Open Unsecure Public Network' infrastructure.", choices: [
+            { text: "Keep the automated public connection function active to preserve continuous background data synchronization paths.", cost: 0, healthDamage: 30, msg: "Man-in-the-middle compromise! Your mobile computer bound onto a malicious clone network that spoofed local server pathways." },
+            { text: "Deactivate automated connection logic for untrusted public wireless networks inside your master system panel configuration.", cost: 0, healthDamage: 0, msg: "Excellent protective boundary step. Forcing manual verification for network connection points stops drive-by wireless tracking loops." }
+        ]},
+        { text: "A direct chat application message from an unknown business user link presents an invitation file wrapper labeled 'Q4_Salary_Scale_Proposal.scr'.", choices: [
+            { text: "Click the file link block to download and review the upcoming workspace remuneration parameters.", cost: 0, healthDamage: 45, msg: "Malware shell deployment! The target executable wrapper launched an encrypted script engine that copied system registry keys." },
+            { text: "Delete the unverified messaging string and flag the external account handle to the network threat center.", cost: 1000, healthDamage: 0, msg: "Perfect threat analysis response. Executive bait file packages are classic vehicles for high-level malware deployments." }
+        ]},
+        { text: "You are downloading an official utility tool and notice the web browser address bar display shows an alternate domain extension character mapping variant.", choices: [
+            { text: "Proceed to download the application executable file setup from the page interface layer.", cost: 0, healthDamage: 40, msg: "Typosquatting compromise! The file installer contained modified application files embedded with a covert network tool package.", },
+            { text: "Halt the download process, exit the page, and locate the verified company web domain through direct corporate references.", cost: 0, healthDamage: 0, msg: "Outstanding perimeter vigilance. Spotting subtle domain spelling mutations blocks typosquatting injection traps." }
+        ]},
+        { text: "A corporate employee decides to leverage a personal smartphone device to capture video clips of internal product manufacturing floor processes for a short clip.", choices: [
+            { text: "Upload the raw footage clip onto a public streaming video channel profile to generate organizational brand reach.", cost: 0, healthDamage: 30, msg: "Industrial data leak! The clip background frames captured proprietary machinery parameters and internal network layout tags clear text.", },
+            { text: "Process promotional media assets through verified organizational marketing approval pipelines exclusively.", cost: 1000, healthDamage: 0, msg: "Excellent operational boundary discipline. Managing data assets via verified review pipelines mitigates accidental exposure vectors." }
+        ]},
+        { text: "You notice that an engineering workspace team utilizes an old computer workstation running a non-supported legacy operational system to check localized equipment gauges.", choices: [
+            { text: "Leave the terminal connection completely unified with the main corporate local area network group.", cost: 0, healthDamage: 35, msg: "Lateral network infection! A basic network worm broke the legacy workstation and traversed straight into core finance systems.", },
+            { text: "Isolate the legacy workstation system completely onto a physically disconnected internal network segment lane.", cost: 2000, healthDamage: 0, msg: "Perfect system containment practice. Isolating legacy operating structures via strict network micro-segmentation blocks lateral infection spreads." }
+        ]},
+        { text: "An unverified email profile claims they represent a technology vendor security research desk and have identified data file paths belonging to your team online, offering a verification link.", choices: [
+            { text: "Click the validation link to review which specific data directories have been exposed.", cost: 0, healthDamage: 40, msg: "Phishing harvest! The verification screen was an identity clone interface that captured your single-sign-on tokens.", },
+            { text: "Report the suspicious notification loop to internal security teams without clicking external links.", cost: 500, healthDamage: 0, msg: "Smart threat response tracking. Standard notification checks through internal expert channels circumvent clever validation trapdoors." }
+        ]},
+        { text: "You observe a contractor writing out an internal system network layout diagram map onto a common dry-erase conference room tracking board.", choices: [
+            { text: "Leave the room diagram drawn as it is for upcoming engineering team review sessions next week.", cost: 0, healthDamage: 25, msg: "Information leakage opportunity. An external visitor team used the room later that afternoon and photographed the complete design map.", },
+            { text: "Wipe the diagram clean from the conference board once the engineering session terminates completely.", cost: 0, healthDamage: 0, msg: "Proper physical perimeter behavior. Clearing sensitive internal technical architecture sketches preserves infrastructure privacy boundaries." }
+        ]},
+        { text: "A digital application utility that you utilize for tracking project templates prompts you to upload your primary single sign-on security certificates to clear an access block.", choices: [
+            { text: "Upload the master security validation files to restore smooth application operation access parameters.", cost: 0, healthDamage: 45, msg: "Identity system compromise! The utility platform was corrupted, allowing attackers to hijack your uploaded certificate keys.", },
+            { text: "Refuse to supply key validation certificates and escalate the platform block to your system administration team.", cost: 1500, healthDamage: 0, msg: "Excellent data containment discipline. Protecting primary security credential structures prevents broad identity platform compromise loops." }
+        ]},
+        { text: "You are connecting to your personal financial profile from a residential desktop computer system and notice the browser address protocol lacks an encrypted transit tag indicator.", choices: [
+            { text: "Enter your secure banking password string to review your account balance allocations.", cost: 0, healthDamage: 35, msg: "Traffic snooping breach! Your banking validation keys were captured in cleartext format via an active local area network tap tool.", },
+            { text: "Refuse connection loops and contact your financial institution to audit secure endpoint pathways.", cost: 0, healthDamage: 0, msg: "Top-tier connection management. Declining cleartext data transit tracks safeguards critical authentication variables from passive network interception." }
+        ]},
+        { text: "An automated email message format from a workspace tool tracking service claims your profile has been deleted due to an administrative policy change, providing an appeal button.", choices: [
+            { text: "Click the automated appeal button layout to restore your working file permissions.", cost: 0, healthDamage: 40, msg: "Phishing hook execution! The appeal button triggered a script loop that harvested your browser cookies.", },
+            { text: "Navigate to the workspace platform manually via your secure browser bookmark directory.", cost: 0, healthDamage: 0, msg: "Flawless check protocol. Independent application tracking routes neutralize high-urgency email notification traps." }
+        ]},
+        { text: "You find an old backup tape cartridge library box sitting on a rack in an abandoned corridor row of your corporate facility center.", choices: [
+            { text: "Leave the media tapes on the storage shelf since the tracking system notes indicate they are historical archives.", cost: 0, healthDamage: 30, msg: "Information theft exposure. An unmonitored vendor technician pocketed the legacy archive tape files to read old employee databases.", },
+            { text: "Secure the physical archive cartridge assets inside a locked disposal repository or flag them to data compliance.", cost: 1000, healthDamage: 0, msg: "Outstanding physical media stewardship. Securing historical storage physical footprints stops passive structural data leakage." }
+        ]},
+        { text: "A popup advertisement frame inside an online file conversion tool tells you that your local web browser engine is running slow and offers a speed optimization extension tool download.", choices: [
+            { text: "Install the speed optimization extensions package to improve file transfer processing speeds.", cost: 0, healthDamage: 35, msg: "Adware contamination strike! The optimization tool hijacked search results and pushed malicious payload links constantly.", },
+            { text: "Reject the extension asset prompt and rely on native browser core optimization profiles exclusively.", cost: 0, healthDamage: 0, msg: "Smart browser hygiene. Dodging accessory optimization download wrappers blocks common drive-by adware installations." }
+        ]},
+        { text: "You notice an unknown colleague wandering through the internal finance department file cubicles without displaying a visible organization identity badge card.", choices: [
+            { text: "Assume they are a newly hired employee working with the accounting team division.", cost: 0, healthDamage: 25, msg: "Physical perimeter breach! The visitor was a corporate espionage agent who harvested payroll ledgers from an open desk surface.", },
+            { text: "Accompany them to the front welcome center desk politely to confirm their credential badge status parameters.", cost: 500, healthDamage: 0, msg: "Wonderful physical security action. Enforcing uniform asset badging protocols maintains corporate floor containment metrics." }
+        ]},
+        { text: "A smartphone notification message claims that your personal retail account password was changed from a location profile across the country, providing an automated undo link text.", choices: [
+            { text: "Click the text link pathway to revert the unauthorized change action immediately.", cost: 0, healthDamage: 40, msg: "Account harvest event! The counterfeit undo form captured your fallback answers and master password inputs.", },
+            { text: "Launch the official vendor merchant application standalone to execute a secure user credential update cycle manually.", cost: 1000, healthDamage: 0, msg: "Perfect safety response sequence. Manual credential rotation bypasses deceptive link traps completely." }
+        ]},
+        { text: "You are configuring a personal web log platform profile and decide to select identical security question responses across separate identity check boxes to simplify memory tracks.", choices: [
+            { text: "Apply identical responses across all checking categories to speed up profile recovery phases.", cost: 0, healthDamage: 25, msg: "Profile bypass vulnerability! A targeted social engineer guessed one question matrix answer and unseated three separate portals.", },
+            { text: "Construct distinct, unpredictable, pseudo-random passphrase strings for each unique security response parameter field.", cost: 500, healthDamage: 0, msg: "Excellent security parameters control. Isolating recovery question answers as unique keys halts cascading profile takeover chains." }
+        ]},
+        { text: "An email from your primary internet delivery tool states that a recent hardware component order was cancelled, requesting you to open a spreadsheet ledger tracking file.", choices: [
+            { text: "Open the file attachment matrix to check which specific hardware component transaction failed.", cost: 0, healthDamage: 40, msg: "Infiltration payload drop! The attachment matrix contained dynamic macros that established external command server lines.", },
+            { text: "Delete the notification email text string and verify tracking parameters inside the official store console dashboard manually.", cost: 0, healthDamage: 0, msg: "Smart verification discipline. Direct platform verification completely neutralizes high-urgency order bait tactics." }
+        ]},
+        { text: "You decide to take your enterprise-managed laptop device into a third-party retail repair store booth to swap out a malfunctioning internal fan element.", choices: [
+            { text: "Hand the logged-in machine terminal over to the bench technician to expedite the hardware repair timeline.", cost: 0, healthDamage: 35, msg: "Corporate data exposure! An unverified repair bench operator copied cached corporate workspace database keys to an external drive.", },
+            { text: "Route all enterprise technology hardware repairs through your official company IT deployment pipelines explicitly.", cost: 1500, healthDamage: 0, msg: "Outstanding data governance alignment. Managing enterprise endpoints through authorized supply tracks prevents unauthorized logical data extraction." }
+        ]}
+    ];
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function startGame() {
+        health = 100;
+        budget = 100000;
+        timeLeft = 60;
+        currentScenarioIndex = 0;
+        
+        activeScenarios = shuffleArray([...masterScenarios]).slice(0, MAX_QUESTIONS_PER_RUN);
+        
+        document.getElementById("start-screen").classList.remove("active");
+        document.getElementById("end-screen").classList.remove("active");
+        document.getElementById("game-screen").classList.add("active");
+        document.getElementById("restart-btn").style.display = "block";
+        
+        updateStats();
+        showScenario();
+        
+        clearInterval(gameInterval);
+        gameInterval = setInterval(() => {
+            timeLeft--;
+            document.getElementById("timer-text").innerText = timeLeft + "s";
+            if (timeLeft <= 0) {
+                endGame("Simulation Timeout", "You ran out of time! Under real conditions, delayed reactions cause massive data exposure.");
+            }
+        }, 1000);
+    }
+
+    function updateStats() {
+        document.getElementById("health-text").innerText = health + "%";
+        document.getElementById("health-bar").style.width = health + "%";
+        
+        if (health > 60) document.getElementById("health-bar").style.backgroundColor = "var(--success-color)";
+        else if (health > 30) document.getElementById("health-bar").style.backgroundColor = "#e67e22";
+        else document.getElementById("health-bar").style.backgroundColor = "var(--danger-color)";
+
+        document.getElementById("budget-text").innerText = "$" + budget.toLocaleString();
+        document.getElementById("count-text").innerText = (MAX_QUESTIONS_PER_RUN - currentScenarioIndex) + " / " + MAX_QUESTIONS_PER_RUN;
+    }
+
+    function showScenario() {
+        if (currentScenarioIndex >= MAX_QUESTIONS_PER_RUN) {
+            endGame("Challenge Completed Successfully", "You managed all threat situations within the required operational window.");
+            return;
+        }
+
+        updateStats();
+        let currentScenario = activeScenarios[currentScenarioIndex];
+        document.getElementById("scenario-box").innerText = currentScenario.text;
+        
+        let choicesBox = document.getElementById("choices-box");
+        choicesBox.innerHTML = "";
+        
+        currentScenario.choices.forEach(choice => {
+            let btn = document.createElement("button");
+            btn.className = "choice-btn";
+            btn.innerText = choice.text + (choice.cost > 0 ? ` (Cost: $${choice.cost.toLocaleString()})` : " (Cost: Free)");
+            btn.onclick = () => handleChoice(choice);
+            choicesBox.appendChild(btn);
+        });
+    }
+
+    function handleChoice(choice) {
+        health -= choice.healthDamage;
+        budget -= choice.cost;
+        if (health < 0) health = 0;
+        if (budget < 0) budget = 0;
+
+        updateStats();
+        openModal(choice.msg);
+    }
+
+    function openModal(text) {
+        document.getElementById("modal-text-content").innerText = text;
+        document.getElementById("msg-modal").classList.add("active");
+    }
+
+    function closeModal() {
+        document.getElementById("msg-modal").classList.remove("active");
+        
+        if (health <= 0) {
+            endGame("Security System Compromised", "Your security health dropped to 0%. Scammers or malware completely bypassed your defenses.");
+        } else if (budget <= 0) {
+            endGame("Emergency Budget Exhausted", "Your emergency cash hit $0. You can no longer afford security tools or recovery assistance.");
+        } else {
+            currentScenarioIndex++;
+            showScenario();
+        }
+    }
+
+    function endGame(title, reason) {
+        clearInterval(gameInterval);
+        document.getElementById("game-screen").classList.remove("active");
+        document.getElementById("end-screen").classList.add("active");
+        
+        document.getElementById("end-title").innerText = title;
+        document.getElementById("end-reason").innerText = reason;
+        
+        if (health <= 0 || budget <= 0 || timeLeft <= 0) {
+            document.getElementById("end-title").style.color = "var(--danger-color)";
+        } else {
+            document.getElementById("end-title").style.color = "var(--success-color)";
+        }
+
+        document.getElementById("final-health").innerText = health + "%";
+        document.getElementById("final-budget").innerText = "$" + budget.toLocaleString();
+        
+        let rank = "Basic User";
+        if (health >= 90 && budget >= 80000) rank = "Cyber Security Expert";
+        else if (health >= 70 && budget >= 50000) rank = "Safe Digital Citizen";
+        else if (health >= 40) rank = "Vulnerable User";
+        
+        document.getElementById("final-rank").innerText = rank;
+
+        let pitchBox = document.getElementById("pitch-box");
+        if (health < 80) {
+            pitchBox.innerHTML = "<strong>Security Advisory Notice:</strong> Your assessment highlights clear security awareness gaps. Proactive educational workshops can dramatically reduce these daily operational human errors.";
+            pitchBox.style.display = "block";
+        } else {
+            pitchBox.innerHTML = "<strong>Excellent Reflexes!</strong> You demonstrated top-tier safety awareness. Keep sharing these strong password and phishing defense habits with your friends and coworkers!";
+            pitchBox.style.display = "block";
+        }
+    }
+
+    function resetToInstructions() {
+        clearInterval(gameInterval);
+        document.getElementById("game-screen").classList.remove("active");
+        document.getElementById("end-screen").classList.remove("active");
+        document.getElementById("start-screen").classList.add("active");
+        document.getElementById("restart-btn").style.display = "none";
+    }
+</script>
+
+</body>
+</html>
